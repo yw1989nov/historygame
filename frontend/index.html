@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>帝國興衰錄 — 歷史模擬器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ====== 主選單畫面 ====== -->
+    <div id="menu-screen" class="screen active">
+      <div class="menu-container">
+        <div class="title-block">
+          <h1 class="game-title">帝國興衰錄</h1>
+          <p class="subtitle">AI 歷史模擬角色扮演</p>
+        </div>
+
+        <form id="init-form">
+          <div class="form-group">
+            <label for="name">👤 角色姓名</label>
+            <input type="text" id="name" placeholder="例如：曹操、李世民、趙匡胤" maxlength="20" required>
+          </div>
+
+          <div class="form-group">
+            <label for="title">🏷️ 稱號</label>
+            <input type="text" id="title" placeholder="例如：亂世奸雄、天可汗" maxlength="30" required>
+          </div>
+
+          <div class="form-group">
+            <label for="difficulty">⚔️ 難易度</label>
+            <select id="difficulty">
+              <option value="easy">🌱 簡單 — 天眷之人</option>
+              <option value="normal" selected>⚖️ 普通 — 時局動盪</option>
+              <option value="hard">🔥 困難 — 地獄開局</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="background">📜 背景介紹</label>
+            <textarea id="background" placeholder="描述你的角色出身、經歷與志向…&#10;範例：出身名門，自幼習武，博覽群書。逢亂世，立志平定天下……" minlength="10" maxlength="500" rows="4" required></textarea>
+            <span class="char-count" id="bg-count">0 / 500</span>
+          </div>
+
+          <div class="form-group">
+            <label for="max-turns">🎯 期望回合數</label>
+            <select id="max-turns">
+              <option value="10">10 回合（快速體驗）</option>
+              <option value="20" selected>20 回合（標準體驗）</option>
+              <option value="30">30 回合（深度史詩）</option>
+              <option value="50">50 回合（傳奇旅程）</option>
+            </select>
+          </div>
+
+          <button type="submit" id="start-btn" class="btn-primary">
+            <span class="btn-text">開始征途</span>
+            <span class="btn-loader" style="display:none;"></span>
+          </button>
+        </form>
+
+        <p class="footer-note">📖 你的每一個選擇都將改寫歷史</p>
+      </div>
+    </div>
+
+    <!-- ====== 遊戲畫面 ====== -->
+    <div id="game-screen" class="screen">
+      <!-- 頂部狀態列 -->
+      <div class="game-header">
+        <div class="header-top">
+          <div class="character-badge">
+            <span id="char-name" class="char-name"></span>
+            <span id="char-title" class="char-title"></span>
+          </div>
+          <div class="turn-display">
+            <span class="turn-label">回合</span>
+            <span id="turn-current" class="turn-number">1</span>
+            <span class="turn-sep">/</span>
+            <span id="turn-max" class="turn-max">20</span>
+          </div>
+        </div>
+        <div class="header-stats" id="stats-container">
+          <!-- 由 JS 動態產生 stat bars -->
+        </div>
+      </div>
+
+      <!-- 事件主體 -->
+      <div class="game-body">
+        <div class="era-banner" id="era-banner"></div>
+
+        <div class="event-card">
+          <div class="event-year" id="event-year"></div>
+          <h2 class="event-title" id="event-title"></h2>
+          <p class="event-desc" id="event-desc"></p>
+        </div>
+
+        <!-- 抉擇區 -->
+        <div class="choices-section" id="choices-section">
+          <h3 class="section-label">📜 你的抉擇</h3>
+          <div id="choices-container">
+            <!-- 由 JS 動態產生選項按鈕 -->
+          </div>
+
+          <!-- 自訂輸入 -->
+          <div class="custom-choice">
+            <textarea id="custom-input" placeholder="或輸入自訂行動（可略過）…" rows="2"></textarea>
+            <button id="submit-custom" class="btn-secondary">執行自訂行動</button>
+          </div>
+        </div>
+
+        <!-- 敘事區 -->
+        <div class="narrative-section" id="narrative-section" style="display:none;">
+          <h3 class="section-label">📖 敘事</h3>
+          <div class="narrative-text" id="narrative-text"></div>
+        </div>
+      </div>
+
+      <!-- 底部歷史紀錄按鈕 -->
+      <div class="game-footer">
+        <button id="toggle-history" class="btn-ghost">📋 歷史紀錄</button>
+      </div>
+    </div>
+
+    <!-- ====== 歷史紀錄側欄 ====== -->
+    <div id="history-panel" class="history-panel">
+      <div class="panel-header">
+        <h3>📋 歷史紀錄</h3>
+        <button id="close-history" class="btn-close">&times;</button>
+      </div>
+      <div class="panel-content" id="history-content">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </div>
+    <div id="history-overlay" class="overlay"></div>
+
+    <!-- ====== 遊戲結束模態框 ====== -->
+    <div id="gameover-modal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-icon">🏴</div>
+        <h2 class="modal-title">遊戲結束</h2>
+        <p class="modal-reason" id="gameover-reason"></p>
+        <div class="modal-stats" id="gameover-stats"></div>
+        <button id="restart-btn" class="btn-primary">🔄 重新開始</button>
+      </div>
+    </div>
+    <div id="modal-overlay" class="overlay" style="display:none;"></div>
+
+    <!-- ====== Loading 覆蓋層 ====== -->
+    <div id="loading-overlay" class="overlay" style="display:none;">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>歷史正在書寫中…</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
